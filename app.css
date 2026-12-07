@@ -1,0 +1,224 @@
+/* Fichas de revisão PAS 2 — identidade Ideia Física (quadro-negro verde, giz branco e amarelo) */
+@font-face { font-family: "GizMarca"; src: local("Chalkduster"); }
+:root {
+  --giz: #f1f3ee; --amarelo: #f7d55c; --suave: #cfe6dc; --apagado: rgba(241,243,238,.55);
+  --quadro: #04463d; --claro: #0b5a4e; --escuro: #02302a; --verde-ok: #8fd19a; --vermelho: #ff9b8a;
+  --papel: #f7f2e4; --tinta: #23302c; --linha-papel: #d9cfb6;
+  --marca: "GizMarca", "Cabin Sketch", "Kalam", cursive;
+  --titulo: "Cabin Sketch", "Kalam", cursive;
+  --mao: "Kalam", "Chalkboard SE", cursive;
+  --ui: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body {
+  margin: 0; color: var(--giz); font-family: var(--ui); font-size: 17px; line-height: 1.6;
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, var(--claro) 0%, var(--quadro) 45%, var(--escuro) 100%) fixed;
+  min-height: 100vh;
+}
+body::before { /* manchas de apagador */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background:
+    radial-gradient(ellipse 30% 12% at 20% 30%, rgba(255,255,255,.05), transparent 70%),
+    radial-gradient(ellipse 25% 10% at 75% 60%, rgba(255,255,255,.04), transparent 70%),
+    radial-gradient(ellipse 35% 14% at 40% 85%, rgba(255,255,255,.035), transparent 70%);
+}
+.giz { filter: url(#giz) }
+a { color: var(--amarelo) }
+button { font-family: inherit }
+main, .topo, .rodape { position: relative; z-index: 1 }
+
+/* ---------- topo ---------- */
+.topo { display: flex; align-items: center; gap: 22px; padding: 22px clamp(16px, 4vw, 48px) 12px; flex-wrap: wrap }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none }
+.lamp { width: 52px; height: 70px; overflow: visible }
+.lamp { --luz: 0; transition: filter .4s }
+.lamp.acesa { --luz: 1; --cor-vidro: #f7d55c; --cor-fil: #f7d55c; filter: url(#giz) drop-shadow(0 0 14px rgba(247,213,92,.55)) }
+.nome { font-family: var(--marca); font-size: 34px; line-height: 1; white-space: nowrap }
+.nome .ideia { color: var(--amarelo) } .nome .fisica { color: var(--giz) }
+.topo-txt { flex: 1; min-width: 240px }
+.topo h1 { font-family: var(--titulo); font-weight: 700; font-size: clamp(24px, 3.4vw, 38px); margin: 0; line-height: 1.1 }
+.topo h1 span { color: var(--suave); font-weight: 400 }
+.slogan { margin: 4px 0 0; font-family: var(--mao); color: var(--suave); font-size: 17px }
+
+main { max-width: 1060px; margin: 0 auto; padding: 8px clamp(12px, 3vw, 28px) 40px }
+.rodape { max-width: 1060px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px) 40px; color: var(--apagado); font-size: 14px; border-top: 2px dashed rgba(241,243,238,.18) }
+.rodape .peq { font-size: 13px; margin-top: 4px }
+
+/* ---------- menu ---------- */
+.intro { font-family: var(--mao); font-size: 19px; color: var(--suave); margin: 6px 0 16px }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px }
+.chip { border: 2px solid var(--apagado); background: transparent; color: var(--giz); border-radius: 999px; padding: 5px 14px; font-weight: 700; cursor: pointer; font-size: 15px }
+.chip[aria-pressed="true"] { background: var(--amarelo); border-color: var(--amarelo); color: var(--escuro) }
+.busca { width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--apagado); background: rgba(0,0,0,.18); color: var(--giz); font: inherit; margin-bottom: 18px }
+.busca::placeholder { color: var(--apagado) }
+.disc-tit { font-family: var(--titulo); font-size: 28px; margin: 22px 0 8px; color: var(--amarelo); display: flex; align-items: center; gap: 10px }
+.disc-tit::after { content: ""; flex: 1; height: 3px; background: repeating-linear-gradient(90deg, rgba(247,213,92,.6) 0 14px, transparent 14px 22px) }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px }
+.ficha {
+  text-align: left; cursor: pointer; color: var(--giz); background: rgba(2,48,42,.45);
+  border: 2px solid rgba(241,243,238,.35); border-radius: 16px 6px 16px 6px; padding: 14px 16px 12px; position: relative;
+  transition: transform .15s, border-color .15s, background .15s; font: inherit; display: flex; flex-direction: column; gap: 6px;
+}
+.ficha:hover, .ficha:focus-visible { transform: translateY(-3px) rotate(-.4deg); border-color: var(--amarelo); background: rgba(11,90,78,.55); outline: none }
+.ficha .num { font-family: var(--mao); color: var(--amarelo); font-size: 15px; font-weight: 700 }
+.ficha .tit { font-family: var(--titulo); font-size: 21px; line-height: 1.2 }
+.ficha .meta { font-size: 13.5px; color: var(--suave) }
+.ficha .estado { font-size: 13px; font-weight: 800; color: var(--escuro); background: var(--suave); border-radius: 999px; padding: 1px 10px; align-self: flex-start }
+.ficha .estado.feita { background: var(--verde-ok) } .ficha .estado.and { background: var(--amarelo) }
+.vazio { color: var(--suave); font-family: var(--mao); font-size: 19px }
+
+/* ---------- modal ---------- */
+.modal { position: fixed; inset: 0; z-index: 100; background: rgba(1,18,15,.72); display: flex; align-items: center; justify-content: center; padding: 16px }
+.modal[hidden] { display: none }
+.modal-caixa {
+  position: relative; width: min(620px, 100%); max-height: 92vh; overflow: auto; color: var(--giz);
+  background: radial-gradient(ellipse at 40% 20%, var(--claro), var(--quadro) 70%); border: 6px solid #7a5a35;
+  border-radius: 14px; padding: 26px 24px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.25);
+}
+.fechar { position: absolute; top: 8px; right: 12px; background: none; border: none; color: var(--giz); font-size: 30px; cursor: pointer; line-height: 1 }
+.modal h2 { font-family: var(--titulo); margin: 0 0 4px; font-size: 27px; line-height: 1.2 }
+.modal .sub { color: var(--suave); margin: 0 0 16px; font-size: 15px }
+.modos { display: grid; gap: 12px }
+.modo {
+  text-align: left; cursor: pointer; font: inherit; color: var(--giz); background: rgba(0,0,0,.18);
+  border: 2px dashed var(--apagado); border-radius: 14px; padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start;
+}
+.modo:hover, .modo:focus-visible { border-style: solid; border-color: var(--amarelo); outline: none }
+.modo .ico { font-size: 30px; line-height: 1 }
+.modo b { font-family: var(--mao); font-size: 21px; color: var(--amarelo); display: block; line-height: 1.2 }
+.modo span { font-size: 14.5px; color: var(--suave) }
+.continuar { margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(241,243,238,.2); display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+
+/* ---------- botões ---------- */
+.btn { cursor: pointer; font: inherit; font-weight: 800; border-radius: 999px; padding: 9px 18px; border: 2px solid var(--amarelo); background: var(--amarelo); color: var(--escuro) }
+.btn.sec { background: transparent; color: var(--giz); border-color: var(--apagado) }
+.btn:hover { filter: brightness(1.08) }
+.btn:disabled { opacity: .45; cursor: default }
+
+/* ---------- barra da ficha ---------- */
+.barra {
+  position: sticky; top: 0; z-index: 40; margin: 0 -8px 14px; padding: 10px 12px; border-radius: 0 0 14px 14px;
+  background: rgba(2,40,35,.94); backdrop-filter: blur(4px); border-bottom: 2px solid rgba(247,213,92,.5);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.barra .voltar { background: none; border: none; color: var(--giz); font-size: 15px; font-weight: 800; cursor: pointer; padding: 4px 6px }
+.barra .info { flex: 1; min-width: 160px; line-height: 1.25 }
+.barra .info b { font-family: var(--mao); font-size: 18px; color: var(--amarelo); display: block }
+.barra .info small { color: var(--suave) }
+.barra .lamp { width: 30px; height: 40px }
+.prog { height: 8px; width: 100%; background: rgba(241,243,238,.15); border-radius: 99px; overflow: hidden; flex-basis: 100% }
+.prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--suave), var(--amarelo)); transition: width .3s }
+
+/* ---------- conteúdo da ficha ---------- */
+.parte { font-family: var(--titulo); font-size: 26px; color: var(--amarelo); margin: 28px 0 4px }
+.faixa { font-family: var(--mao); font-weight: 700; font-size: 20px; letter-spacing: .02em; color: var(--escuro); background: var(--suave); display: inline-block; padding: 2px 14px; border-radius: 4px 14px 4px 14px; margin: 22px 0 10px; transform: rotate(-.6deg) }
+.papel {
+  background: var(--papel); color: var(--tinta); border-radius: 4px; padding: 16px 20px 12px; margin: 12px 0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); position: relative; font-size: 16.5px; line-height: 1.62;
+}
+.papel::before { /* fita adesiva */
+  content: ""; position: absolute; top: -10px; left: 50%; width: 110px; height: 22px; transform: translateX(-50%) rotate(-2deg);
+  background: rgba(247,213,92,.55); box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.papel .rot { font-weight: 800; display: block; margin-bottom: 6px; color: #0b5a4e }
+.papel p { margin: 0 0 10px }
+.papel figure { margin: 6px 0 10px; text-align: center }
+.papel img { max-width: 100%; max-height: 520px; border: 1px solid var(--linha-papel); background: #fff }
+.papel figcaption { font-size: 13.5px; color: #5b5546; margin-top: 4px; text-align: left }
+.papel .fte { display: block; font-size: 12.5px; color: #7a735f; font-style: italic; border-top: 1px dashed var(--linha-papel); padding-top: 6px; margin-top: 6px; word-break: break-word }
+.papel math { color: var(--tinta) }
+.cmd { font-family: var(--mao); color: var(--amarelo); font-size: 18px; margin: 16px 0 8px; line-height: 1.4 }
+
+.item {
+  border: 2px solid rgba(241,243,238,.28); border-radius: 14px; padding: 12px 16px; margin: 10px 0 14px;
+  background: rgba(2,48,42,.35); transition: border-color .2s;
+}
+.item.ok { border-color: var(--verde-ok) } .item.err { border-color: var(--vermelho) } .item.bco { border-color: rgba(241,243,238,.5) }
+.item .cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px }
+.item .n { font-family: var(--mao); font-weight: 700; font-size: 22px; color: var(--amarelo); min-width: 34px }
+.tag { font-size: 12px; font-weight: 800; border: 1.5px solid var(--apagado); border-radius: 999px; padding: 0 9px; color: var(--suave) }
+.item .enun p { margin: 4px 0 8px }
+.alts { list-style: none; padding: 0; margin: 6px 0 4px }
+.alts li { display: flex; gap: 10px; margin: 6px 0; align-items: flex-start }
+.alts li.certa { color: var(--verde-ok) }
+.bdg { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid var(--giz); font-weight: 800; font-size: .85em; line-height: 1 }
+.certa .bdg { border-color: var(--verde-ok) }
+
+/* marcação, como no cartão do PAS (calculadora) */
+.marca-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 9px 12px; border: 2px dashed rgba(241,243,238,.3); border-radius: 12px; background: rgba(0,0,0,.14) }
+.marca-r .rot { font-weight: 800; font-size: 14.5px; margin-right: 2px; color: var(--suave) }
+.op { font: inherit; font-weight: 800; min-width: 44px; height: 40px; border-radius: 999px; cursor: pointer; border: 2px solid var(--giz); background: transparent; color: var(--giz) }
+.op[aria-pressed="true"] { background: var(--amarelo); border-color: var(--amarelo); color: var(--escuro) }
+.op:disabled { cursor: default }
+.op.gab { box-shadow: 0 0 0 3px var(--verde-ok) }
+.num-in { font: inherit; font-weight: 800; letter-spacing: .25em; width: 104px; height: 40px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--giz); background: transparent; color: var(--giz); text-align: center }
+.marca-r .dica { font-size: 13px; color: var(--apagado) }
+.marca-r .esp { flex: 1 }
+.txt-d { width: 100%; min-height: 110px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 2px solid rgba(241,243,238,.4); background: rgba(0,0,0,.18); color: var(--giz); resize: vertical }
+.btn-mini { cursor: pointer; font: inherit; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 6px 14px; border: 2px solid var(--amarelo); background: transparent; color: var(--amarelo) }
+.btn-mini.cheio { background: var(--amarelo); color: var(--escuro) }
+
+.veredito { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; border-radius: 10px; padding: 4px 12px; margin: 8px 0 2px; font-size: 15px }
+.veredito.ok { background: rgba(143,209,154,.18); color: var(--verde-ok) }
+.veredito.err { background: rgba(255,155,138,.16); color: var(--vermelho) }
+.veredito.bco { background: rgba(241,243,238,.1); color: var(--suave) }
+
+details.res { margin-top: 10px; border-top: 2px dashed rgba(241,243,238,.2); padding-top: 8px }
+details.res summary { cursor: pointer; font-family: var(--mao); font-weight: 700; color: var(--amarelo); font-size: 17px }
+.res-corpo { padding: 6px 2px 2px; font-size: 16px }
+.res-corpo .passo { margin: 8px 0 }
+.res-corpo .passo b, .res-corpo .rot, .res-corpo .vered b, .res-corpo .engano b, .res-corpo .origem b { color: var(--amarelo) }
+.res-corpo .eq { overflow-x: auto; overflow-y: hidden; padding: 4px 0 }
+.res-corpo .glosa { display: block; font-size: .92em; color: var(--suave); font-style: italic }
+.res-corpo .altc { list-style: none; padding: 0 } .res-corpo .altc li { display: flex; gap: 10px; margin: 6px 0 }
+.res-corpo .origem { font-size: 14px; color: var(--apagado) }
+math { font-size: 1.05em }
+
+/* rubrica do tipo D: autoavaliação */
+.rub { margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(247,213,92,.08); border: 2px solid rgba(247,213,92,.4) }
+.rub h4 { margin: 0 0 6px; font-family: var(--mao); font-size: 18px; color: var(--amarelo) }
+.rub label { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; cursor: pointer }
+.rub input { width: 20px; height: 20px; margin-top: 3px; accent-color: #f7d55c; flex: none }
+.rub .pt { margin-left: auto; font-weight: 800; color: var(--suave); white-space: nowrap }
+.rub .soma { font-weight: 800; margin-top: 6px }
+.esperada { font-size: 14px; color: var(--suave) }
+
+/* ---------- resultado ---------- */
+.placar { text-align: center; padding: 20px 10px 6px }
+.placar .lamp { width: 92px; height: 124px }
+.placar .eb { font-family: var(--titulo); font-size: clamp(30px, 6vw, 52px); margin: 6px 0 0; line-height: 1.1 }
+.placar .eb b { color: var(--amarelo) }
+.placar .frase { font-family: var(--mao); font-size: 20px; color: var(--suave); margin: 6px 0 2px }
+.placar .pct { font-size: 15px; color: var(--apagado) }
+.tab-res { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font-size: 15.5px }
+.tab-res th, .tab-res td { padding: 8px 10px; border-bottom: 2px dashed rgba(241,243,238,.18); text-align: center }
+.tab-res th { font-family: var(--mao); color: var(--amarelo); font-weight: 700; font-size: 17px }
+.tab-res td:first-child, .tab-res th:first-child { text-align: left }
+.tab-res tr.soma td { font-weight: 800; border-bottom: none; color: var(--amarelo) }
+.aviso { border-left: 4px solid var(--amarelo); background: rgba(247,213,92,.08); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; font-size: 15px }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0 6px }
+.mapa { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 }
+.mapa a { width: 38px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; font-size: 14px; color: var(--escuro); background: var(--suave) }
+.mapa a.ok { background: var(--verde-ok) } .mapa a.err { background: var(--vermelho) } .mapa a.bco { background: rgba(241,243,238,.35) } .mapa a.d { background: var(--amarelo) }
+.legenda-mapa { font-size: 13px; color: var(--apagado) }
+.revisao-filtro { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px }
+
+@media (max-width: 600px) {
+  body { font-size: 16px }
+  .nome { font-size: 26px } .lamp { width: 40px; height: 54px }
+  .papel { padding: 14px 14px 10px }
+  .item { padding: 10px 12px }
+  .tab-res { font-size: 14px } .tab-res th, .tab-res td { padding: 6px 4px }
+}
+@media print { body { background: #fff; color: #000 } .barra, .topo, .rodape { display: none } }
+
+details.txt-rev { margin: 8px 0 2px } details.txt-rev summary { cursor: pointer; color: var(--suave); font-weight: 700; font-size: 14.5px }
+
+.topo[hidden] { display: none }
+@media (max-width: 600px) {
+  .barra { gap: 8px; padding: 8px 10px } .barra .lamp, .lg { display: none }
+  .barra .info { min-width: 0 } .barra .info b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .barra .btn { padding: 6px 12px; font-size: 14px }
+}
+@media (max-width: 600px) { .op { min-width: 38px; height: 38px } .marca-r { gap: 6px; padding: 8px 10px } .marca-r .rot { font-size: 13px } }

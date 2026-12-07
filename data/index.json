@@ -1,0 +1,534 @@
+[
+ {
+  "id": "PAS2-ART1",
+  "disc": "Arte",
+  "numero": "PAS 2 Arte 1",
+  "titulo": "Obras musicais",
+  "itens": 45,
+  "tipos": {
+   "A": 32,
+   "B": 1,
+   "C": 8,
+   "D": 4
+  },
+  "max": 62
+ },
+ {
+  "id": "PAS2-ART2",
+  "disc": "Arte",
+  "numero": "PAS 2 Arte 2",
+  "titulo": "Obras de Artes Cênicas",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-ART3",
+  "disc": "Arte",
+  "numero": "PAS 2 Arte 3",
+  "titulo": "Obras de Artes Visuais",
+  "itens": 45,
+  "tipos": {
+   "A": 32,
+   "B": 1,
+   "C": 8,
+   "D": 4
+  },
+  "max": 62
+ },
+ {
+  "id": "PAS2-BIO1",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 1",
+  "titulo": "Biomas Brasileiros, Fogo no Cerrado e Conservação",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-BIO2",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 2",
+  "titulo": "Taxonomia, Filogenia e Zoologia Comparada",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-BIO3",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 3",
+  "titulo": "Botânica — Grupos Vegetais, Morfologia e Reprodução",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-BIO4",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 4",
+  "titulo": "Fisiologia Vegetal",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-BIO5",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 5",
+  "titulo": "Microbiologia, Doenças e Saúde Pública",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-BIO6",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 6",
+  "titulo": "Revisão de Microbiologia",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIL1",
+  "disc": "Filosofia",
+  "numero": "PAS 2 Filosofia 1",
+  "titulo": "Kant, Frankfurt e a Indústria Cultural",
+  "itens": 45,
+  "tipos": {
+   "A": 32,
+   "B": 1,
+   "C": 8,
+   "D": 4
+  },
+  "max": 62
+ },
+ {
+  "id": "PAS2-FIS1",
+  "disc": "Física",
+  "numero": "PAS 2 Física 1",
+  "titulo": "Termodinâmica e Máquinas Térmicas",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIS2",
+  "disc": "Física",
+  "numero": "PAS 2 Física 2",
+  "titulo": "Calorimetria, Propagação do Calor e Dilatação",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIS3",
+  "disc": "Física",
+  "numero": "PAS 2 Física 3",
+  "titulo": "Óptica Geométrica — Reflexão e Refração",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIS4",
+  "disc": "Física",
+  "numero": "PAS 2 Física 4",
+  "titulo": "Lentes, Olho Humano e Instrumentos Ópticos",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIS5",
+  "disc": "Física",
+  "numero": "PAS 2 Física 5",
+  "titulo": "Ondulatória e Acústica",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-FIS6",
+  "disc": "Física",
+  "numero": "PAS 2 Física 6",
+  "titulo": "Revisão de Termologia",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-GEO1",
+  "disc": "Geografia",
+  "numero": "PAS 2 Geografia 1",
+  "titulo": "Geografia Humana e Econômica",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-HIS1",
+  "disc": "História",
+  "numero": "PAS 2 História 1",
+  "titulo": "Revisão de História do Brasil",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-LIT1",
+  "disc": "Literatura",
+  "numero": "PAS 2 Literatura 1",
+  "titulo": "Obras literárias",
+  "itens": 45,
+  "tipos": {
+   "A": 32,
+   "B": 1,
+   "C": 8,
+   "D": 4
+  },
+  "max": 62
+ },
+ {
+  "id": "PAS2-LIT2",
+  "disc": "Literatura",
+  "numero": "PAS 2 Literatura 2",
+  "titulo": "Revisão de obras literárias",
+  "itens": 45,
+  "tipos": {
+   "A": 32,
+   "B": 1,
+   "C": 8,
+   "D": 4
+  },
+  "max": 62
+ },
+ {
+  "id": "PAS2-MAT1",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 1",
+  "titulo": "Trigonometria no Triângulo, Leis dos Senos e dos Cossenos",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT2",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 2",
+  "titulo": "Funções Trigonométricas e Fenômenos Periódicos",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT3",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 3",
+  "titulo": "Geometria Espacial — Prismas, Pirâmides e Cilindros",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT4",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 4",
+  "titulo": "Cones, Esferas e Cartografia",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT5",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 5",
+  "titulo": "Estatística — Leitura de Dados, Medidas e Gráficos",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT6",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 6",
+  "titulo": "Contagem e Probabilidade",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT7",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 7",
+  "titulo": "Análise Combinatória",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT8",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 8",
+  "titulo": "Revisão de Estatística — Média, Mediana, Moda e Dispersão",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-MAT9",
+  "disc": "Matemática",
+  "numero": "PAS 2 Matemática 9",
+  "titulo": "Revisão de Trigonometria",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-OTA1",
+  "disc": "Obras textuais e audiovisuais",
+  "numero": "PAS 2 Obras Textuais e Audiovisuais 1",
+  "titulo": "energia, Cerrado, memória, vacinas e desinformação",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI1",
+  "disc": "Química",
+  "numero": "PAS 2 Química 1",
+  "titulo": "Radioatividade, Fissão e Fusão",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI2",
+  "disc": "Química",
+  "numero": "PAS 2 Química 2",
+  "titulo": "Tabela Periódica, Ligações e Interações",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI3",
+  "disc": "Química",
+  "numero": "PAS 2 Química 3",
+  "titulo": "Termoquímica e Combustíveis",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI4",
+  "disc": "Química",
+  "numero": "PAS 2 Química 4",
+  "titulo": "Funções Inorgânicas, Neutralização e pH",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI5",
+  "disc": "Química",
+  "numero": "PAS 2 Química 5",
+  "titulo": "Introdução à Química Orgânica — Cadeias, Hidrocarbonetos e Propriedades",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI6",
+  "disc": "Química",
+  "numero": "PAS 2 Química 6",
+  "titulo": "Soluções, Propriedades Coligativas e Estequiometria",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-QUI7",
+  "disc": "Química",
+  "numero": "PAS 2 Química 7",
+  "titulo": "Revisão de Soluções",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
+  "id": "PAS2-SOC1",
+  "disc": "Sociologia",
+  "numero": "PAS 2 Sociologia 1",
+  "titulo": "Maria da Penha, a Fome e os Povos Indígenas",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ }
+]

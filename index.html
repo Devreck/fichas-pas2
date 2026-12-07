@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fichas de revisão PAS 2 · Ideia Física</title>
+<meta name="description" content="Fichas de revisão para a 2ª etapa do PAS/UnB: resolva no quadro, veja o gabarito comentado e o seu escore bruto.">
+<meta property="og:title" content="Fichas de revisão PAS 2 · Ideia Física">
+<meta property="og:description" content="Escolha a ficha, marque C/E, A–D e números como no cartão do PAS e veja o seu escore bruto.">
+<meta name="theme-color" content="#04463d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2304463d'/%3E%3Cpath d='M32 10a16 16 0 0 0-9 29v7h18v-7a16 16 0 0 0-9-29z' fill='%23f7d55c'/%3E%3Crect x='24' y='49' width='16' height='5' rx='2' fill='%23f1f3ee'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="giz" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="4" result="ruido"/>
+      <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.0" result="graos"/>
+      <feComposite in="SourceGraphic" in2="graos" operator="in" result="granulado"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9" result="tremor"/>
+      <feDisplacementMap in="granulado" in2="tremor" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="lampada" viewBox="0 0 120 160">
+      <g class="raios" style="opacity:var(--luz,0)" stroke="#f7d55c" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M60 4v14M18 22l10 10M102 22l-10 10M4 64h14M102 64h14"/>
+      </g>
+      <path class="vidro" d="M60 26c-21 0-36 15-36 35 0 13 7 22 14 30 5 6 7 11 7 18h30c0-7 2-12 7-18 7-8 14-17 14-30 0-20-15-35-36-35z" style="fill:rgba(247,213,92,calc(var(--luz,0) * .3));stroke:var(--cor-vidro,#f1f3ee)" stroke-width="5" stroke-linejoin="round"/>
+      <path class="filamento" d="M49 108V86l6-10 5 10 5-10 6 10v22" fill="none" style="stroke:var(--cor-fil,#f1f3ee)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M44 116h32M46 126h28M50 136h20" stroke="#f1f3ee" stroke-width="5" stroke-linecap="round"/>
+      <path d="M54 146h12" stroke="#f1f3ee" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#/" aria-label="Início">
+    <svg class="lamp acesa giz" aria-hidden="true"><use href="#lampada"/></svg>
+    <span class="nome giz"><span class="ideia">Ideia</span> <span class="fisica">Física</span></span>
+  </a>
+  <div class="topo-txt">
+    <h1 class="giz">Fichas de revisão <span>· PAS 2ª etapa</span></h1>
+    <p class="slogan">Entender o mundo deixa tudo mais brilhante!</p>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer class="rodape">
+  <p><b>Ideia Física</b> · Prof. Deyko Teixeira · Pontuação como no PAS/UnB: tipo A vale +1 ou −1; tipo B, 2 ou 0; tipo C, 2 ou −0,667; tipo D, de 0 a 3. Item em branco vale 0.</p>
+  <p class="peq">Suas marcações ficam salvas só neste navegador.</p>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-tit">
+    <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
+    <div id="modal-corpo"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
