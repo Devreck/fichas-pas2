@@ -420,20 +420,6 @@
   "max": 63
  },
  {
-  "id": "PAS2-QUI1",
-  "disc": "Química",
-  "numero": "PAS 2 Química 1",
-  "titulo": "Radioatividade, Fissão e Fusão",
-  "itens": 45,
-  "tipos": {
-   "A": 30,
-   "B": 5,
-   "C": 7,
-   "D": 3
-  },
-  "max": 63
- },
- {
   "id": "PAS2-QUI2",
   "disc": "Química",
   "numero": "PAS 2 Química 2",
@@ -466,20 +452,6 @@
   "disc": "Química",
   "numero": "PAS 2 Química 4",
   "titulo": "Funções Inorgânicas, Neutralização e pH",
-  "itens": 45,
-  "tipos": {
-   "A": 30,
-   "B": 5,
-   "C": 7,
-   "D": 3
-  },
-  "max": 63
- },
- {
-  "id": "PAS2-QUI5",
-  "disc": "Química",
-  "numero": "PAS 2 Química 5",
-  "titulo": "Introdução à Química Orgânica — Cadeias, Hidrocarbonetos e Propriedades",
   "itens": 45,
   "tipos": {
    "A": 30,

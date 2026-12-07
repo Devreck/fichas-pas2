@@ -1,6 +1,6 @@
 # Fichas de revisão PAS 2 · Ideia Física
 
-Site estático com as 38 fichas de revisão da 2ª etapa do PAS/UnB (1.710 itens). O estudante escolhe a ficha e o modo de correção:
+Site estático com as fichas de revisão da 2ª etapa do PAS/UnB. O estudante escolhe a ficha e o modo de correção:
 - gabarito comentado ao final;
 - gabarito comentado em cada resposta.
 
