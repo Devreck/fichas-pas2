@@ -126,6 +126,20 @@
   "max": 63
  },
  {
+  "id": "PAS2-BIO7",
+  "disc": "Biologia",
+  "numero": "PAS 2 Biologia 7",
+  "titulo": "Zoologia, Embriologia e Fisiologia Comparada",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-FIL1",
   "disc": "Filosofia",
   "numero": "PAS 2 Filosofia 1",
