@@ -546,6 +546,20 @@
   "max": 63
  },
  {
+  "id": "PAS2-QUI8",
+  "disc": "Química",
+  "numero": "PAS 2 Química 8",
+  "titulo": "Gases e Espontaneidade",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-SOC1",
   "disc": "Sociologia",
   "numero": "PAS 2 Sociologia 1",
