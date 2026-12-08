@@ -280,6 +280,20 @@
   "max": 63
  },
  {
+  "id": "PAS2-HIS3",
+  "disc": "História",
+  "numero": "PAS 2 História 3",
+  "titulo": "Era das Revoluções e Estados nacionais",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-LIT1",
   "disc": "Literatura",
   "numero": "PAS 2 Literatura 1",
