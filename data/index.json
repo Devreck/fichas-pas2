@@ -140,6 +140,20 @@
   "max": 62
  },
  {
+  "id": "PAS2-FIL2",
+  "disc": "Filosofia",
+  "numero": "PAS 2 Filosofia 2",
+  "titulo": "Conhecimento, ciência e estética",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-FIS1",
   "disc": "Física",
   "numero": "PAS 2 Física 1",
