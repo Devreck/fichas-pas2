@@ -222,3 +222,14 @@ details.txt-rev { margin: 8px 0 2px } details.txt-rev summary { cursor: pointer;
   .barra .btn { padding: 6px 12px; font-size: 14px }
 }
 @media (max-width: 600px) { .op { min-width: 38px; height: 38px } .marca-r { gap: 6px; padding: 8px 10px } .marca-r .rot { font-size: 13px } }
+
+/* provas anteriores (Banco) */
+.lem-esc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.lem-esc>span{font-weight:600;margin-right:4px}
+.eq{text-align:center;margin:10px 0;overflow-x:auto}
+.enun img,.res-corpo img,.papel img,.alts img{max-width:100%;height:auto}
+.enun figure,.res-corpo figure{margin:10px 0;text-align:center}
+.coms{margin:10px 0 0;padding-left:18px}
+.coms li{margin:4px 0}
+.tag.anul{background:#7a6a55;color:#fff}
+.mapa a.anul{opacity:.45;text-decoration:line-through}
