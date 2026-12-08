@@ -1,361 +1,54 @@
-/* Fichas de revisão PAS 2 — Ideia Física.
-   Menu → escolha do modo (gabarito ao final ou em cada resposta) → ficha → resultado em escore bruto do PAS.
-   Pontuação igual à da calculadora do PAS: A +1/−1, B 2/0, C 2/−0,667, D 0 a 3 (autoavaliado pela rubrica). */
-(() => {
-  const $ = (s, r = document) => r.querySelector(s);
-  const app = $("#app");
-  const VAL = { A: [1, -1], B: [2, 0], C: [2, -0.667] };
-  const MAXT = { A: 1, B: 2, C: 2, D: 3 };
-  const NOMES = { A: "Tipo A (certo/errado)", B: "Tipo B (numérico)", C: "Tipo C (múltipla escolha)", D: "Tipo D (discursivo)" };
-  const fmt = (x, d = 3) => {
-    const s = (Math.round(x * 1000) / 1000).toFixed(d).replace(".", ",");
-    return d === 3 ? s.replace(/,?0+$/, "") || "0" : s;
-  };
-  const nF = x => (x.numero.match(/(\d+)\s*$/) || [, ""])[1];
-  let CAT = null; const CACHE = {};
-  let filtroDisc = "Todas", busca = "";
-
-  /* ---------------- estado (localStorage) ---------------- */
-  const chave = id => "ifpas2:" + id;
-  function ler(id) { try { return JSON.parse(localStorage.getItem(chave(id))) || null } catch (e) { return null } }
-  function gravar(id, S) { try { localStorage.setItem(chave(id), JSON.stringify(S)) } catch (e) {} }
-  const novo = modo => ({ modo, r: {}, conf: {}, d: {}, txt: {}, fim: false, ini: Date.now() });
-
-  /* ---------------- dados ---------------- */
-  async function catalogo() { if (!CAT) CAT = await (await fetch("data/index.json")).json(); return CAT }
-  async function ficha(id) { if (!CACHE[id]) CACHE[id] = await (await fetch("data/" + id + ".json")).json(); return CACHE[id] }
-  const lemDe = (F, S) => (S && S.lem) || (F.lem && F.lem.length ? F.lem[0] : null);
-  const daLem = (F, S) => it => !it.lem || it.lem === lemDe(F, S);
-  const itensDe = (F, S) => F.blocos.flatMap(b => b.secs.flatMap(s => s.itens)).filter(daLem(F, S));
-
-  /* ---------------- pontuação ---------------- */
-  function avaliar(it, S) {
-    if (it.anul) return { st: "anul", pts: 0 };
-    const r = S.r[it.n];
-    if (it.t === "D") {
-      const marc = S.d[it.n];
-      const temTxt = (S.txt[it.n] || "").trim().length > 0;
-      if (!marc && !temTxt) return { st: "b", pts: 0 };
-      if (!marc) return { st: "dp", pts: 0 };                      // escrito, ainda não autoavaliado
-      const soma = marc.reduce((a, i) => a + (it.rub[i] ? it.rub[i][1] : 0), 0);
-      return { st: "d", pts: Math.min(3, Math.round(soma * 3 * 100) / 100) };
-    }
-    if (r === undefined || r === null || r === "") return { st: "b", pts: 0 };
-    if (it.t === "B") {
-      if (!/^\d{1,3}$/.test(r)) return { st: "b", pts: 0 };
-      return parseInt(r, 10) === parseInt(it.g, 10) ? { st: "ok", pts: 2 } : { st: "err", pts: 0 };
-    }
-    return r === it.g ? { st: "ok", pts: VAL[it.t][0] } : { st: "err", pts: VAL[it.t][1] };
-  }
-  function resumo(F, S) {
-    const c = { A: [0, 0, 0, 0], B: [0, 0, 0, 0], C: [0, 0, 0, 0], D: { pts: 0, n: 0, pend: 0 }, pts: 0, max: 0 };
-    for (const it of itensDe(F, S)) {
-      const a = avaliar(it, S); if (it.anul) continue; c.pts += a.pts; c.max += MAXT[it.t];
-      if (it.t === "D") { c.D.n++; c.D.pts += a.pts; if (a.st === "dp" || (a.st === "b" && (S.txt[it.n] || "").trim())) c.D.pend++ }
-      else { c[it.t][a.st === "ok" ? 0 : a.st === "err" ? 1 : 2]++; c[it.t][3] += a.pts }
-    }
-    return c;
-  }
-  const respondido = (it, S) => !!it.anul || !!S.conf[it.n] || (it.t === "D" ? (S.txt[it.n] || "").trim().length > 0 : !!S.r[it.n]);
-
-  /* ---------------- roteamento ---------------- */
-  window.addEventListener("hashchange", rota);
-  async function rota() {
-    const h = location.hash.replace(/^#\/?/, "").split("/");
-    fechaModal();
-    if (h[0] === "f" && h[1]) {
-      const id = h[1];
-      let F; try { F = await ficha(id) } catch (e) { app.innerHTML = `<p class="vazio">Não encontrei essa ficha. <a href="#/">Voltar ao menu</a></p>`; return }
-      const S = ler(id);
-      if (!S) { await menu(); abreModal(id); return }
-      if (h[2] === "res" && S.fim) return resultado(F, S);
-      if (S.fim && h[2] !== "res") { location.replace("#/f/" + id + "/res"); return }
-      return prova(F, S);
-    }
-    menu();
-  }
-
-  /* ---------------- menu ---------------- */
-  async function menu() {
-    const cat = await catalogo();
-    document.title = "Fichas de revisão PAS 2 · Ideia Física";
-    $("#topo").hidden = false;
-    const discs = ["Todas", ...new Set(cat.map(x => x.disc))];
-    const q = busca.trim().toLowerCase();
-    const lista = cat.filter(x => (filtroDisc === "Todas" || x.disc === filtroDisc) &&
-      (!q || (x.titulo + " " + x.disc).toLowerCase().includes(q)));
-    const grupos = {};
-    for (const x of lista) (grupos[x.disc] = grupos[x.disc] || []).push(x);
-    app.innerHTML = `
-      <p class="intro">Escolha uma ficha, resolva como no dia da prova e descubra o seu escore bruto. São ${cat.filter(x => !x.lem).length} fichas de revisão (${cat.filter(x => !x.lem).reduce((a, x) => a + x.itens, 0)} itens) e ${cat.filter(x => x.lem).length} provas anteriores do PAS 2 na íntegra.</p>
+(()=>{const i=(a,t=document)=>t.querySelector(a),u=i("#app"),H={A:[1,-1],B:[2,0],C:[2,-.667]},X={A:1,B:2,C:2,D:3},P={A:"Tipo A (certo/errado)",B:"Tipo B (numérico)",C:"Tipo C (múltipla escolha)",D:"Tipo D (discursivo)"},f=(a,t=3)=>{const e=(Math.round(a*1e3)/1e3).toFixed(t).replace(".",",");return t===3?e.replace(/,?0+$/,"")||"0":e},O=a=>(a.numero.match(/(\d+)\s*$/)||[,""])[1];let M=null;const A={};let x="Todas",T="";const I=a=>"ifpas2:"+a;function j(a){try{return JSON.parse(localStorage.getItem(I(a)))||null}catch{return null}}function $(a,t){try{localStorage.setItem(I(a),JSON.stringify(t))}catch{}}const Q=a=>({modo:a,r:{},conf:{},d:{},txt:{},fim:!1,ini:Date.now()});async function R(){return M||(M=await(await fetch("data/index.json")).json()),M}async function U(a){return A[a]||(A[a]=await(await fetch("data/"+a+".json")).json()),A[a]}const q=(a,t)=>t&&t.lem||(a.lem&&a.lem.length?a.lem[0]:null),N=(a,t)=>e=>!e.lem||e.lem===q(a,t),h=(a,t)=>a.blocos.flatMap(e=>e.secs.flatMap(o=>o.itens)).filter(N(a,t));function g(a,t){if(a.anul)return{st:"anul",pts:0};const e=t.r[a.n];if(a.t==="D"){const o=t.d[a.n],r=(t.txt[a.n]||"").trim().length>0;if(!o&&!r)return{st:"b",pts:0};if(!o)return{st:"dp",pts:0};const d=o.reduce((s,n)=>s+(a.rub[n]?a.rub[n][1]:0),0);return{st:"d",pts:Math.min(3,Math.round(d*3*100)/100)}}return e==null||e===""?{st:"b",pts:0}:a.t==="B"?/^\d{1,3}$/.test(e)?parseInt(e,10)===parseInt(a.g,10)?{st:"ok",pts:2}:{st:"err",pts:0}:{st:"b",pts:0}:e===a.g?{st:"ok",pts:H[a.t][0]}:{st:"err",pts:H[a.t][1]}}function V(a,t){const e={A:[0,0,0,0],B:[0,0,0,0],C:[0,0,0,0],D:{pts:0,n:0,pend:0},pts:0,max:0};for(const o of h(a,t)){const r=g(o,t);o.anul||(e.pts+=r.pts,e.max+=X[o.t],o.t==="D"?(e.D.n++,e.D.pts+=r.pts,(r.st==="dp"||r.st==="b"&&(t.txt[o.n]||"").trim())&&e.D.pend++):(e[o.t][r.st==="ok"?0:r.st==="err"?1:2]++,e[o.t][3]+=r.pts))}return e}const G=(a,t)=>!!a.anul||!!t.conf[a.n]||(a.t==="D"?(t.txt[a.n]||"").trim().length>0:!!t.r[a.n]);window.addEventListener("hashchange",L);async function L(){const a=location.hash.replace(/^#\/?/,"").split("/");if(D(),a[0]==="f"&&a[1]){const t=a[1];let e;try{e=await U(t)}catch{u.innerHTML='<p class="vazio">Não encontrei essa ficha. <a href="#/">Voltar ao menu</a></p>';return}const o=j(t);if(!o){await k(),w(t);return}if(a[2]==="res"&&o.fim)return ea(e,o);if(o.fim&&a[2]!=="res"){location.replace("#/f/"+t+"/res");return}return Z(e,o)}k()}async function k(){const a=await R();document.title="Fichas de revisão PAS 2 · Ideia Física",i("#topo").hidden=!1;const t=["Todas",...new Set(a.map(s=>s.disc))],e=T.trim().toLowerCase(),o=a.filter(s=>(x==="Todas"||s.disc===x)&&(!e||(s.titulo+" "+s.disc).toLowerCase().includes(e))),r={};for(const s of o)(r[s.disc]=r[s.disc]||[]).push(s);u.innerHTML=`
+      <p class="intro">Escolha uma ficha, resolva como no dia da prova e descubra o seu escore bruto. São ${a.filter(s=>!s.lem).length} fichas de revisão (${a.filter(s=>!s.lem).reduce((s,n)=>s+n.itens,0)} itens) e ${a.filter(s=>s.lem).length} provas anteriores do PAS 2 na íntegra.</p>
       <div class="filtros" role="group" aria-label="Filtrar por componente">
-        ${discs.map(d => `<button class="chip" data-disc="${d}" aria-pressed="${d === filtroDisc}">${d}</button>`).join("")}
+        ${t.map(s=>`<button class="chip" data-disc="${s}" aria-pressed="${s===x}">${s}</button>`).join("")}
       </div>
-      <input class="busca" type="search" placeholder="Procurar assunto (ex.: lentes, Kant, soluções)…" value="${busca.replace(/"/g, "&quot;")}" aria-label="Procurar ficha">
-      <div id="grupos">${Object.keys(grupos).length ? Object.entries(grupos).map(([d, xs]) => `
-        <h2 class="disc-tit giz">${d}</h2>
-        <div class="grade">${xs.map(cartaoFicha).join("")}</div>`).join("") : `<p class="vazio">Nenhuma ficha com esse nome. Tente outra palavra.</p>`}</div>`;
-    app.querySelectorAll(".chip").forEach(b => b.onclick = () => { filtroDisc = b.dataset.disc; menu() });
-    const inp = $(".busca", app);
-    inp.oninput = () => { busca = inp.value; const pos = inp.selectionStart; menu().then(() => { const i = $(".busca", app); i.focus(); i.setSelectionRange(pos, pos) }) };
-    app.querySelectorAll(".ficha").forEach(b => b.onclick = () => abreModal(b.dataset.id));
-  }
-  function cartaoFicha(x) {
-    const S = ler(x.id); let est = "";
-    if (S && S.fim && CACHE[x.id]) { const r = resumo(CACHE[x.id], S); est = `<span class="estado feita">Feita · ${fmt(r.pts)} de ${r.max}</span>` }
-    else if (S && S.fim) est = `<span class="estado feita">Feita · ${S.eb != null ? fmt(S.eb) + " de " + x.max : "ver resultado"}</span>`;
-    else if (S) est = `<span class="estado and">Em andamento · ${Object.keys(S.r).length + Object.keys(S.txt).filter(k => S.txt[k].trim()).length} de ${x.itens}</span>`;
-    const tp = Object.entries(x.tipos).filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).join(" · ");
-    return `<button class="ficha" data-id="${x.id}">
-      <span class="num">${x.disc} · ${x.rot || "Ficha " + nF(x)}</span>
-      <span class="tit">${x.titulo}</span>
-      <span class="meta">${x.itens} itens (${tp}) · escore máximo ${x.max}</span>${est}</button>`;
-  }
-
-  /* ---------------- modal: escolha do modo ---------------- */
-  async function abreModal(id) {
-    const cat = await catalogo(); const x = cat.find(y => y.id === id); if (!x) return;
-    const S = ler(id);
-    let lemSel = (S && S.lem) || (x.lem ? x.lem[0] : null);
-    $("#modal-corpo").innerHTML = `
-      <h2 id="modal-tit" class="giz">${x.titulo}</h2>
-      <p class="sub">${x.disc} · ${x.rot || "Ficha " + nF(x)} · ${x.itens} itens · escore máximo ${x.max}</p>
-      ${x.lem ? `<div class="lem-esc"><span>Língua estrangeira (itens 1 a 10):</span>${x.lem.map(l => `<button class="chip" data-lem="${l}" aria-pressed="${l === lemSel}">${l}</button>`).join("")}</div>` : ""}
+      <input class="busca" type="search" placeholder="Procurar assunto (ex.: lentes, Kant, soluções)…" value="${T.replace(/"/g,"&quot;")}" aria-label="Procurar ficha">
+      <div id="grupos">${Object.keys(r).length?Object.entries(r).map(([s,n])=>`
+        <h2 class="disc-tit giz">${s}</h2>
+        <div class="grade">${n.map(Y).join("")}</div>`).join(""):'<p class="vazio">Nenhuma ficha com esse nome. Tente outra palavra.</p>'}</div>`,u.querySelectorAll(".chip").forEach(s=>s.onclick=()=>{x=s.dataset.disc,k()});const d=i(".busca",u);d.oninput=()=>{T=d.value;const s=d.selectionStart;k().then(()=>{const n=i(".busca",u);n.focus(),n.setSelectionRange(s,s)})},u.querySelectorAll(".ficha").forEach(s=>s.onclick=()=>w(s.dataset.id))}function Y(a){const t=j(a.id);let e="";if(t&&t.fim&&A[a.id]){const r=V(A[a.id],t);e=`<span class="estado feita">Feita · ${f(r.pts)} de ${r.max}</span>`}else t&&t.fim?e=`<span class="estado feita">Feita · ${t.eb!=null?f(t.eb)+" de "+a.max:"ver resultado"}</span>`:t&&(e=`<span class="estado and">Em andamento · ${Object.keys(t.r).length+Object.keys(t.txt).filter(r=>t.txt[r].trim()).length} de ${a.itens}</span>`);const o=Object.entries(a.tipos).filter(([,r])=>r).map(([r,d])=>`${d} ${r}`).join(" · ");return`<button class="ficha" data-id="${a.id}">
+      <span class="num">${a.disc} · ${a.rot||"Ficha "+O(a)}</span>
+      <span class="tit">${a.titulo}</span>
+      <span class="meta">${a.itens} itens (${o}) · escore máximo ${a.max}</span>${e}</button>`}async function w(a){const e=(await R()).find(s=>s.id===a);if(!e)return;const o=j(a);let r=o&&o.lem||(e.lem?e.lem[0]:null);i("#modal-corpo").innerHTML=`
+      <h2 id="modal-tit" class="giz">${e.titulo}</h2>
+      <p class="sub">${e.disc} · ${e.rot||"Ficha "+O(e)} · ${e.itens} itens · escore máximo ${e.max}</p>
+      ${e.lem?`<div class="lem-esc"><span>Língua estrangeira (itens 1 a 10):</span>${e.lem.map(s=>`<button class="chip" data-lem="${s}" aria-pressed="${s===r}">${s}</button>`).join("")}</div>`:""}
       <div class="modos">
         <button class="modo" data-modo="final"><span class="ico">🏁</span><div><b>Gabarito comentado ao final</b><span>Resolva tudo como no dia da prova. O resultado e as resoluções aparecem quando você encerrar.</span></div></button>
         <button class="modo" data-modo="cada"><span class="ico">💡</span><div><b>Gabarito comentado em cada resposta</b><span>Marque, confira na hora e leia a resolução passo a passo antes de seguir para o próximo item.</span></div></button>
       </div>
-      ${S ? `<div class="continuar"><span>${S.fim ? "Você já terminou esta ficha." : "Você tem uma tentativa em andamento."} Escolher um modo acima começa do zero.</span>
-        <button class="btn" data-acao="seguir">${S.fim ? "Ver meu resultado" : "Continuar de onde parei"}</button></div>` : ""}`;
-    $("#modal").hidden = false;
-    $("#modal-corpo").querySelectorAll(".modo").forEach(b => b.onclick = () => {
-      if (S && !S.fim && Object.keys(S.r).length && !confirm("Começar de novo apaga as marcações desta ficha. Continuar?")) return;
-      const n = novo(b.dataset.modo); if (lemSel) n.lem = lemSel;
-      gravar(id, n); fechaModal(); irPara("#/f/" + id);
-    });
-    $("#modal-corpo").querySelectorAll("[data-lem]").forEach(b => b.onclick = () => {
-      lemSel = b.dataset.lem; $("#modal-corpo").querySelectorAll("[data-lem]").forEach(c => c.setAttribute("aria-pressed", c === b)) });
-    const sg = $("[data-acao=seguir]", $("#modal-corpo"));
-    if (sg) sg.onclick = () => { fechaModal(); irPara("#/f/" + id + (S.fim ? "/res" : "")) };
-    $(".modo", $("#modal-corpo")).focus();
-  }
-  function fechaModal() { $("#modal").hidden = true }
-  $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.dataset.acao === "fechar") fechaModal() });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fechaModal() });
-  function irPara(h) { if (location.hash === h) rota(); else location.hash = h }
-
-  /* ---------------- ficha ---------------- */
-  function prova(F, S) {
-    document.title = F.titulo + " · Ideia Física";
-    $("#topo").hidden = true;
-    const itens = itensDe(F, S);
-    const modoTxt = S.modo === "cada" ? "gabarito em cada resposta" : "gabarito ao final";
-    let h = `<div class="barra">
+      ${o?`<div class="continuar"><span>${o.fim?"Você já terminou esta ficha.":"Você tem uma tentativa em andamento."} Escolher um modo acima começa do zero.</span>
+        <button class="btn" data-acao="seguir">${o.fim?"Ver meu resultado":"Continuar de onde parei"}</button></div>`:""}`,i("#modal").hidden=!1,i("#modal-corpo").querySelectorAll(".modo").forEach(s=>s.onclick=()=>{if(o&&!o.fim&&Object.keys(o.r).length&&!confirm("Começar de novo apaga as marcações desta ficha. Continuar?"))return;const n=Q(s.dataset.modo);r&&(n.lem=r),$(a,n),D(),E("#/f/"+a)}),i("#modal-corpo").querySelectorAll("[data-lem]").forEach(s=>s.onclick=()=>{r=s.dataset.lem,i("#modal-corpo").querySelectorAll("[data-lem]").forEach(n=>n.setAttribute("aria-pressed",n===s))});const d=i("[data-acao=seguir]",i("#modal-corpo"));d&&(d.onclick=()=>{D(),E("#/f/"+a+(o.fim?"/res":""))}),i(".modo",i("#modal-corpo")).focus()}function D(){i("#modal").hidden=!0}i("#modal").addEventListener("click",a=>{(a.target.id==="modal"||a.target.dataset.acao==="fechar")&&D()}),document.addEventListener("keydown",a=>{a.key==="Escape"&&D()});function E(a){location.hash===a?L():location.hash=a}function Z(a,t){document.title=a.titulo+" · Ideia Física",i("#topo").hidden=!0;const e=h(a,t),o=t.modo==="cada"?"gabarito em cada resposta":"gabarito ao final";let r=`<div class="barra">
       <button class="voltar" data-acao="menu">← Menu</button>
       <svg class="lamp giz" id="lamp-barra" aria-hidden="true"><use href="#lampada"/></svg>
-      <div class="info"><b>${F.disc} · ${F.titulo}${F.lem ? " · " + lemDe(F, S) : ""}</b><small><span class="lg">${modoTxt} · </span><span id="conta">0</span> de ${itens.length} respondidos</small></div>
+      <div class="info"><b>${a.disc} · ${a.titulo}${a.lem?" · "+q(a,t):""}</b><small><span class="lg">${o} · </span><span id="conta">0</span> de ${e.length} respondidos</small></div>
       <button class="btn" data-acao="encerrar">Encerrar<span class="lg"> e ver resultado</span></button>
-      <div class="prog"><i id="prog"></i></div></div>`;
-    h += blocosHTML(F, S, false);
-    h += `<div class="acoes"><button class="btn" data-acao="encerrar">Encerrar e ver resultado</button></div>`;
-    app.innerHTML = h;
-    ligaItens(F, S, false);
-    app.querySelectorAll("[data-acao=menu]").forEach(b => b.onclick = () => irPara("#/"));
-    app.querySelectorAll("[data-acao=encerrar]").forEach(b => b.onclick = () => encerrar(F, S));
-    progresso(F, S);
-    window.scrollTo(0, 0);
-  }
-  function blocosHTML(F, S, revisao, filtro) {
-    let h = "", vistos = new Set();
-    for (const b of F.blocos) {
-      let corpoBloco = "";
-      for (const sec of b.secs) {
-        const its = sec.itens.filter(it => (!filtro || filtro(it)) && daLem(F, S)(it));
-        if (!its.length) continue;
-        let tx = "";
-        for (const tid of sec.textos) {
-          if (vistos.has(tid)) continue; vistos.add(tid);
-          const t = F.textos[tid]; if (!t) continue;
-          tx += `<div class="papel"><span class="rot">${t.rot}</span>${t.img ? `<figure><img src="${t.img}" alt="${(t.alt || t.rot).replace(/"/g, "&quot;")}" loading="lazy"><figcaption>${t.leg || ""}</figcaption></figure>` : ""}${t.corpo}${t.fonte ? `<span class="fte">${t.fonte}</span>` : ""}</div>`;
-        }
-        const rots = sec.textos.filter(t => F.textos[t]).map(t => F.textos[t].rot).join(", ");
-        corpoBloco += (revisao && tx ? `<details class="txt-rev"><summary>Rever o material de apoio (${rots})</summary>${tx}</details>` : tx) + `<div class="cmd">${sec.cmd}</div>` + its.map(it => itemHTML(it, S, revisao)).join("");
-      }
-      if (!corpoBloco) continue;
-      h += (b.parte && !revisao ? `<h2 class="parte giz">${b.parte}</h2>` : "") + `<div class="faixa">${b.faixa}</div>` + corpoBloco;
-    }
-    return h;
-  }
-  const revelado = (it, S, revisao) => revisao || S.fim || (S.modo === "cada" && S.conf[it.n]);
-  function itemHTML(it, S, revisao) {
-    const rev = revelado(it, S, revisao);
-    const a = avaliar(it, S);
-    const cls = rev ? (it.t === "D" ? "" : a.st === "ok" ? "ok" : a.st === "err" ? "err" : "bco") : "";
-    const r = S.r[it.n] ?? "";
-    let h = `<section class="item ${cls}" id="i${it.n}" data-n="${it.n}">
-      <div class="cab"><span class="n">${it.lab || String(it.n).padStart(2, "0")}</span><span class="tag">Tipo ${it.t}</span>${it.anul ? `<span class="tag anul">Anulado pela banca · não conta no escore</span>` : ""}${rev ? `<span class="tag">${it.assunto}</span><span class="tag">${it.dif}</span>` : ""}</div>
-      <div class="enun"><p>${it.enun}</p></div>`;
-    if (it.t === "C") h += `<ol class="alts">${it.alts.map((x, i) => `<li class="${rev && "ABCD"[i] === it.g ? "certa" : ""}"><span class="bdg">${"ABCD"[i]}</span><span>${x}</span></li>`).join("")}</ol>`;
-    // marcação
-    if (it.anul) {
-      if (rev || S.modo === "cada") h += `<details class="res"><summary>Gabarito comentado</summary><div class="res-corpo">${it.res}</div></details>`;
-      return h + `</section>`;
-    }
-    if (it.t === "A" || it.t === "C") {
-      const ops = it.t === "A" ? [["C", "Certo"], ["E", "Errado"]] : [["A"], ["B"], ["C"], ["D"]];
-      h += `<div class="marca-r"><span class="rot">Sua resposta:</span>${ops.map(([o, nome]) => `<button type="button" class="op${rev && o === it.g ? " gab" : ""}" data-v="${o}" aria-pressed="${r === o}" ${rev ? "disabled" : ""} aria-label="${nome || o}">${o}</button>`).join("")}
-        <span class="esp"></span>${!rev && S.modo === "cada" ? `<button class="btn-mini cheio" data-acao="conferir">${r ? "Conferir" : "Deixar em branco e ver"}</button>` : ""}</div>`;
-    } else if (it.t === "B") {
-      h += `<div class="marca-r"><span class="rot">Sua resposta:</span><input class="num-in" inputmode="numeric" maxlength="3" placeholder="000" value="${r}" ${rev ? "disabled" : ""} aria-label="Resposta numérica, de 000 a 999"><span class="dica">${rev ? `gabarito: <b>${it.g}</b>` : "de 000 a 999"}</span>
-        <span class="esp"></span>${!rev && S.modo === "cada" ? `<button class="btn-mini cheio" data-acao="conferir">${r ? "Conferir" : "Deixar em branco e ver"}</button>` : ""}</div>`;
-    } else {
-      const tx = (S.txt[it.n] || "").replace(/</g, "&lt;");
-      h += `<div class="marca-r" style="display:block"><span class="rot">Sua resposta (escreva como na folha do PAS):</span>
-        <textarea class="txt-d" ${rev ? "readonly" : ""} placeholder="Escreva aqui a sua resposta…">${tx}</textarea>
-        ${!rev && S.modo === "cada" ? `<div style="margin-top:6px"><button class="btn-mini cheio" data-acao="conferir">Ver critérios e resolução</button></div>` : ""}</div>`;
-    }
-    if (rev) {
-      if (it.t === "D") h += rubricaHTML(it, S);
-      else h += vereditoHTML(it, a);
-      h += `<details class="res"${!revisao && S.modo === "cada" ? " open" : ""}><summary>Gabarito comentado</summary><div class="res-corpo">${it.res}</div></details>`;
-    }
-    return h + `</section>`;
-  }
-  function vereditoHTML(it, a) {
-    const sinal = x => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x));
-    const un = x => Math.abs(x) === 1 ? "ponto" : "pontos";
-    if (a.st === "ok") return `<div class="veredito ok">✓ Acertou · ${sinal(a.pts)} ${un(a.pts)}</div>`;
-    if (a.st === "err") return `<div class="veredito err">✗ Errou · ${it.t === "B" ? "0 (tipo B não desconta)" : sinal(a.pts) + " " + un(a.pts)} · gabarito ${it.t === "A" ? (it.g === "C" ? "Certo" : "Errado") : it.g}</div>`;
-    return `<div class="veredito bco">○ Em branco · 0 · gabarito ${it.t === "A" ? (it.g === "C" ? "Certo" : "Errado") : it.g}</div>`;
-  }
-  function rubricaHTML(it, S) {
-    const marc = S.d[it.n] || [];
-    const a = avaliar(it, S);
-    return `<div class="rub"><h4>Corrija a sua resposta pela rubrica</h4>
+      <div class="prog"><i id="prog"></i></div></div>`;r+=J(a,t,!1),r+='<div class="acoes"><button class="btn" data-acao="encerrar">Encerrar e ver resultado</button></div>',u.innerHTML=r,W(a,t,!1),u.querySelectorAll("[data-acao=menu]").forEach(d=>d.onclick=()=>E("#/")),u.querySelectorAll("[data-acao=encerrar]").forEach(d=>d.onclick=()=>aa(a,t)),C(a,t),window.scrollTo(0,0)}function J(a,t,e,o){let r="",d=new Set;for(const s of a.blocos){let n="";for(const c of s.secs){const l=c.itens.filter(m=>(!o||o(m))&&N(a,t)(m));if(!l.length)continue;let p="";for(const m of c.textos){if(d.has(m))continue;d.add(m);const b=a.textos[m];b&&(p+=`<div class="papel"><span class="rot">${b.rot}</span>${b.img?`<figure><img src="${b.img}" alt="${(b.alt||b.rot).replace(/"/g,"&quot;")}" loading="lazy"><figcaption>${b.leg||""}</figcaption></figure>`:""}${b.corpo}${b.fonte?`<span class="fte">${b.fonte}</span>`:""}</div>`)}const v=c.textos.filter(m=>a.textos[m]).map(m=>a.textos[m].rot).join(", ");n+=(e&&p?`<details class="txt-rev"><summary>Rever o material de apoio (${v})</summary>${p}</details>`:p)+`<div class="cmd">${c.cmd}</div>`+l.map(m=>K(m,t,e)).join("")}n&&(r+=(s.parte&&!e?`<h2 class="parte giz">${s.parte}</h2>`:"")+`<div class="faixa">${s.faixa}</div>`+n)}return r}const _=(a,t,e)=>e||t.fim||t.modo==="cada"&&t.conf[a.n];function K(a,t,e){const o=_(a,t,e),r=g(a,t),d=o?a.t==="D"?"":r.st==="ok"?"ok":r.st==="err"?"err":"bco":"",s=t.r[a.n]??"";let n=`<section class="item ${d}" id="i${a.n}" data-n="${a.n}">
+      <div class="cab"><span class="n">${a.lab||String(a.n).padStart(2,"0")}</span><span class="tag">Tipo ${a.t}</span>${a.anul?'<span class="tag anul">Anulado pela banca · não conta no escore</span>':""}${o?`<span class="tag">${a.assunto}</span><span class="tag">${a.dif}</span>`:""}</div>
+      <div class="enun"><p>${a.enun}</p></div>`;if(a.t==="C"&&(n+=`<ol class="alts">${a.alts.map((c,l)=>`<li class="${o&&"ABCD"[l]===a.g?"certa":""}"><span class="bdg">${"ABCD"[l]}</span><span>${c}</span></li>`).join("")}</ol>`),a.anul)return(o||t.modo==="cada")&&(n+=`<details class="res"><summary>Gabarito comentado</summary><div class="res-corpo">${a.res}</div></details>`),n+"</section>";if(a.t==="A"||a.t==="C"){const c=a.t==="A"?[["C","Certo"],["E","Errado"]]:[["A"],["B"],["C"],["D"]];n+=`<div class="marca-r"><span class="rot">Sua resposta:</span>${c.map(([l,p])=>`<button type="button" class="op${o&&l===a.g?" gab":""}" data-v="${l}" aria-pressed="${s===l}" ${o?"disabled":""} aria-label="${p||l}">${l}</button>`).join("")}
+        <span class="esp"></span>${!o&&t.modo==="cada"?`<button class="btn-mini cheio" data-acao="conferir">${s?"Conferir":"Deixar em branco e ver"}</button>`:""}</div>`}else if(a.t==="B")n+=`<div class="marca-r"><span class="rot">Sua resposta:</span><input class="num-in" inputmode="numeric" maxlength="3" placeholder="000" value="${s}" ${o?"disabled":""} aria-label="Resposta numérica, de 000 a 999"><span class="dica">${o?`gabarito: <b>${a.g}</b>`:"de 000 a 999"}</span>
+        <span class="esp"></span>${!o&&t.modo==="cada"?`<button class="btn-mini cheio" data-acao="conferir">${s?"Conferir":"Deixar em branco e ver"}</button>`:""}</div>`;else{const c=(t.txt[a.n]||"").replace(/</g,"&lt;");n+=`<div class="marca-r" style="display:block"><span class="rot">Sua resposta (escreva como na folha do PAS):</span>
+        <textarea class="txt-d" ${o?"readonly":""} placeholder="Escreva aqui a sua resposta…">${c}</textarea>
+        ${!o&&t.modo==="cada"?'<div style="margin-top:6px"><button class="btn-mini cheio" data-acao="conferir">Ver critérios e resolução</button></div>':""}</div>`}return o&&(a.t==="D"?n+=S(a,t):n+=F(a,r),n+=`<details class="res"${!e&&t.modo==="cada"?" open":""}><summary>Gabarito comentado</summary><div class="res-corpo">${a.res}</div></details>`),n+"</section>"}function F(a,t){const e=r=>(r>0?"+":r<0?"−":"")+f(Math.abs(r)),o=r=>Math.abs(r)===1?"ponto":"pontos";return t.st==="ok"?`<div class="veredito ok">✓ Acertou · ${e(t.pts)} ${o(t.pts)}</div>`:t.st==="err"?`<div class="veredito err">✗ Errou · ${a.t==="B"?"0 (tipo B não desconta)":e(t.pts)+" "+o(t.pts)} · gabarito ${a.t==="A"?a.g==="C"?"Certo":"Errado":a.g}</div>`:`<div class="veredito bco">○ Em branco · 0 · gabarito ${a.t==="A"?a.g==="C"?"Certo":"Errado":a.g}</div>`}function S(a,t){const e=t.d[a.n]||[],o=g(a,t);return`<div class="rub"><h4>Corrija a sua resposta pela rubrica</h4>
       <p class="esperada">Marque cada critério que a sua resposta cumpre. No PAS, o item D vale de 0 a 3 pontos.</p>
-      ${it.rub.map(([cri, pt], i) => `<label><input type="checkbox" data-rub="${i}" ${marc.includes(i) ? "checked" : ""}><span>${cri}</span><span class="pt">${fmt(pt * 3, 2)} pt</span></label>`).join("")}
-      <div class="soma">Seus pontos neste item: <span class="sd">${S.d[it.n] ? fmt(a.pts, 2) : "—"}</span> de 3</div></div>`;
-  }
-  function ligaItens(F, S, revisao) {
-    const porN = {}; for (const it of itensDe(F, S)) porN[it.n] = it;
-    const id = F.id;
-    const refaz = n => {
-      const el = $("#i" + n, app); if (!el) return;
-      const tmp = document.createElement("div"); tmp.innerHTML = itemHTML(porN[n], S, revisao);
-      el.replaceWith(tmp.firstElementChild); progresso(F, S);
-      if (revisao) atualizaPlacar(F, S);
-    };
-    app.onclick = e => {
-      const el = e.target.closest(".item"); if (!el) return;
-      const n = +el.dataset.n, it = porN[n];
-      const op = e.target.closest(".op");
-      if (op && !op.disabled) {
-        if (S.r[n] === op.dataset.v) delete S.r[n]; else S.r[n] = op.dataset.v;
-        gravar(id, S); refaz(n); return;
-      }
-      if (e.target.closest("[data-acao=conferir]")) {
-        S.conf[n] = true; gravar(id, S); refaz(n);
-        const novoEl = $("#i" + n, app); novoEl && novoEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    };
-    app.oninput = e => {
-      const el = e.target.closest(".item"); if (!el) return;
-      const n = +el.dataset.n;
-      if (e.target.classList.contains("num-in")) {
-        const v = e.target.value.replace(/\D/g, "").slice(0, 3); e.target.value = v;
-        if (v) S.r[n] = v; else delete S.r[n];
-        gravar(id, S); progresso(F, S);
-        const b = $("[data-acao=conferir]", el); if (b) b.textContent = v ? "Conferir" : "Deixar em branco e ver";
-      } else if (e.target.classList.contains("txt-d")) {
-        S.txt[n] = e.target.value; gravar(id, S); progresso(F, S);
-      }
-    };
-    app.onchange = e => {
-      if (!e.target.dataset.rub) return;
-      const el = e.target.closest(".item"), n = +el.dataset.n;
-      S.d[n] = [...el.querySelectorAll("[data-rub]")].filter(x => x.checked).map(x => +x.dataset.rub);
-      gravar(id, S);
-      $(".sd", el).textContent = fmt(avaliar(porN[n], S).pts, 2);
-      if (revisao) atualizaPlacar(F, S);
-    };
-  }
-  function progresso(F, S) {
-    const its = itensDe(F, S); const k = its.filter(it => respondido(it, S)).length;
-    const c = $("#conta"); if (c) c.textContent = k;
-    const p = $("#prog"); if (p) p.style.width = (100 * k / its.length) + "%";
-    const l = $("#lamp-barra"); if (l) { l.style.setProperty("--luz", (k / its.length).toFixed(2)); l.classList.toggle("acesa", k === its.length) }
-  }
-  function encerrar(F, S) {
-    const its = itensDe(F, S); const falta = its.filter(it => !respondido(it, S)).length;
-    if (falta && !confirm(`Você deixou ${falta} ${falta === 1 ? "item" : "itens"} em branco. No PAS, item em branco vale 0. Encerrar mesmo assim?`)) return;
-    S.fim = true; S.fimEm = Date.now(); gravar(F.id, S);
-    irPara("#/f/" + F.id + "/res");
-  }
-
-  /* ---------------- resultado ---------------- */
-  function frase(p) {
-    if (p >= 0.8) return "A ideia acendeu de vez! Mandou muito bem.";
-    if (p >= 0.6) return "Lâmpada acesa! Revise os erros para brilhar ainda mais.";
-    if (p >= 0.4) return "A corrente já passa. Leia as resoluções e feche o circuito.";
-    if (p >= 0.2) return "O circuito ainda tem fios soltos. Revise com calma e tente de novo.";
-    return "Circuito aberto: comece pelas resoluções e refaça a ficha.";
-  }
-  let filtroRev = "todos";
-  function resultado(F, S) {
-    document.title = "Resultado · " + F.titulo + " · Ideia Física";
-    $("#topo").hidden = true;
-    app.innerHTML = `<div class="barra"><button class="voltar" data-acao="menu">← Menu</button>
-        <div class="info"><b>${F.disc} · ${F.titulo}${F.lem ? " · " + lemDe(F, S) : ""}</b><small>Resultado · ${S.modo === "cada" ? "gabarito em cada resposta" : "gabarito ao final"}</small></div></div>
+      ${a.rub.map(([r,d],s)=>`<label><input type="checkbox" data-rub="${s}" ${e.includes(s)?"checked":""}><span>${r}</span><span class="pt">${f(d*3,2)} pt</span></label>`).join("")}
+      <div class="soma">Seus pontos neste item: <span class="sd">${t.d[a.n]?f(o.pts,2):"—"}</span> de 3</div></div>`}function W(a,t,e){const o={};for(const s of h(a,t))o[s.n]=s;const r=a.id,d=s=>{const n=i("#i"+s,u);if(!n)return;const c=document.createElement("div");c.innerHTML=K(o[s],t,e),n.replaceWith(c.firstElementChild),C(a,t),e&&B(a,t)};u.onclick=s=>{const n=s.target.closest(".item");if(!n)return;const c=+n.dataset.n,l=o[c],p=s.target.closest(".op");if(p&&!p.disabled){t.r[c]===p.dataset.v?delete t.r[c]:t.r[c]=p.dataset.v,$(r,t),d(c);return}if(s.target.closest("[data-acao=conferir]")){t.conf[c]=!0,$(r,t),d(c);const v=i("#i"+c,u);v&&v.scrollIntoView({behavior:"smooth",block:"nearest"})}},u.oninput=s=>{const n=s.target.closest(".item");if(!n)return;const c=+n.dataset.n;if(s.target.classList.contains("num-in")){const l=s.target.value.replace(/\D/g,"").slice(0,3);s.target.value=l,l?t.r[c]=l:delete t.r[c],$(r,t),C(a,t);const p=i("[data-acao=conferir]",n);p&&(p.textContent=l?"Conferir":"Deixar em branco e ver")}else s.target.classList.contains("txt-d")&&(t.txt[c]=s.target.value,$(r,t),C(a,t))},u.onchange=s=>{if(!s.target.dataset.rub)return;const n=s.target.closest(".item"),c=+n.dataset.n;t.d[c]=[...n.querySelectorAll("[data-rub]")].filter(l=>l.checked).map(l=>+l.dataset.rub),$(r,t),i(".sd",n).textContent=f(g(o[c],t).pts,2),e&&B(a,t)}}function C(a,t){const e=h(a,t),o=e.filter(n=>G(n,t)).length,r=i("#conta");r&&(r.textContent=o);const d=i("#prog");d&&(d.style.width=100*o/e.length+"%");const s=i("#lamp-barra");s&&(s.style.setProperty("--luz",(o/e.length).toFixed(2)),s.classList.toggle("acesa",o===e.length))}function aa(a,t){const o=h(a,t).filter(r=>!G(r,t)).length;o&&!confirm(`Você deixou ${o} ${o===1?"item":"itens"} em branco. No PAS, item em branco vale 0. Encerrar mesmo assim?`)||(t.fim=!0,t.fimEm=Date.now(),$(a.id,t),E("#/f/"+a.id+"/res"))}function ta(a){return a>=.8?"A ideia acendeu de vez! Mandou muito bem.":a>=.6?"Lâmpada acesa! Revise os erros para brilhar ainda mais.":a>=.4?"A corrente já passa. Leia as resoluções e feche o circuito.":a>=.2?"O circuito ainda tem fios soltos. Revise com calma e tente de novo.":"Circuito aberto: comece pelas resoluções e refaça a ficha."}let y="todos";function ea(a,t){document.title="Resultado · "+a.titulo+" · Ideia Física",i("#topo").hidden=!0,u.innerHTML=`<div class="barra"><button class="voltar" data-acao="menu">← Menu</button>
+        <div class="info"><b>${a.disc} · ${a.titulo}${a.lem?" · "+q(a,t):""}</b><small>Resultado · ${t.modo==="cada"?"gabarito em cada resposta":"gabarito ao final"}</small></div></div>
       <div id="placar"></div>
       <div class="acoes">
         <button class="btn" data-acao="refazer">Refazer esta ficha</button>
         <button class="btn sec" data-acao="menu">Escolher outra ficha</button></div>
       <h2 class="disc-tit giz" style="margin-top:28px">Gabarito comentado</h2>
-      <div class="revisao-filtro">${[["todos", "Todos os itens"], ["err", "Só os que errei"], ["bco", "Só os em branco"], ["D", "Discursivos (tipo D)"]].map(([k, t]) => `<button class="chip" data-f="${k}" aria-pressed="${filtroRev === k}">${t}</button>`).join("")}</div>
-      <div id="rev"></div>`;
-    atualizaPlacar(F, S);
-    desenhaRevisao(F, S);
-    app.querySelectorAll("[data-acao=menu]").forEach(b => b.onclick = () => irPara("#/"));
-    $("[data-acao=refazer]", app).onclick = () => abreModal(F.id);
-    app.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
-      filtroRev = b.dataset.f; app.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); desenhaRevisao(F, S);
-    });
-    window.scrollTo(0, 0);
-  }
-  function desenhaRevisao(F, S) {
-    const f = filtroRev === "todos" ? null : filtroRev === "D" ? it => it.t === "D" :
-      it => it.t !== "D" && avaliar(it, S).st === filtroRev;
-    const h = blocosHTML(F, S, true, f);
-    $("#rev").innerHTML = h || `<p class="vazio">Nenhum item nesse filtro. 🎉</p>`;
-    ligaItens(F, S, true);
-  }
-  function atualizaPlacar(F, S) {
-    const c = resumo(F, S), p = Math.max(0, c.pts) / c.max;
-    S.eb = c.pts; gravar(F.id, S);
-    const linha = (t, v) => `<tr><td>${NOMES[t]}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${fmt(v[3])}</td></tr>`;
-    const its = itensDe(F, S);
-    const mapa = its.map(it => { const a = avaliar(it, S); const k = it.anul ? "anul" : it.t === "D" ? "d" : a.st === "ok" ? "ok" : a.st === "err" ? "err" : "bco";
-      return `<a class="${k}" href="#i${it.n}" data-ir="${it.n}" title="Item ${it.lab || it.n}">${it.lab || it.n}</a>` }).join("");
-    $("#placar").innerHTML = `<div class="placar">
-        <svg class="lamp giz${p >= 0.6 ? " acesa" : ""}" style="--luz:${Math.min(1, p / 0.6).toFixed(2)}" aria-hidden="true"><use href="#lampada"/></svg>
-        <p class="eb giz">Escore bruto: <b>${fmt(c.pts)}</b> obtido em <b>${c.max}</b> possível</p>
-        <p class="frase">${frase(p)}</p>
-        <p class="pct">${c.pts < 0 ? "No PAS o escore pode ficar negativo: o erro em A e C desconta. " : ""}Aproveitamento: ${fmt(100 * p, 1)}% do escore máximo.</p></div>
-      ${c.D.n ? `<div class="aviso">${c.D.pend ? `<b>Falta corrigir ${c.D.pend} ${c.D.pend === 1 ? "item D" : "itens D"}.</b> ` : ""}Os itens D entram no escore pelos critérios que você marcar na rubrica de cada um (de 0 a 3 pontos), como na calculadora do PAS.</div>` : ""}
+      <div class="revisao-filtro">${[["todos","Todos os itens"],["err","Só os que errei"],["bco","Só os em branco"],["D","Discursivos (tipo D)"]].map(([e,o])=>`<button class="chip" data-f="${e}" aria-pressed="${y===e}">${o}</button>`).join("")}</div>
+      <div id="rev"></div>`,B(a,t),z(a,t),u.querySelectorAll("[data-acao=menu]").forEach(e=>e.onclick=()=>E("#/")),i("[data-acao=refazer]",u).onclick=()=>w(a.id),u.querySelectorAll("[data-f]").forEach(e=>e.onclick=()=>{y=e.dataset.f,u.querySelectorAll("[data-f]").forEach(o=>o.setAttribute("aria-pressed",o===e)),z(a,t)}),window.scrollTo(0,0)}function z(a,t){const o=J(a,t,!0,y==="todos"?null:y==="D"?r=>r.t==="D":r=>r.t!=="D"&&g(r,t).st===y);i("#rev").innerHTML=o||'<p class="vazio">Nenhum item nesse filtro. 🎉</p>',W(a,t,!0)}function B(a,t){const e=V(a,t),o=Math.max(0,e.pts)/e.max;t.eb=e.pts,$(a.id,t);const r=(n,c)=>`<tr><td>${P[n]}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${f(c[3])}</td></tr>`,s=h(a,t).map(n=>{const c=g(n,t);return`<a class="${n.anul?"anul":n.t==="D"?"d":c.st==="ok"?"ok":c.st==="err"?"err":"bco"}" href="#i${n.n}" data-ir="${n.n}" title="Item ${n.lab||n.n}">${n.lab||n.n}</a>`}).join("");i("#placar").innerHTML=`<div class="placar">
+        <svg class="lamp giz${o>=.6?" acesa":""}" style="--luz:${Math.min(1,o/.6).toFixed(2)}" aria-hidden="true"><use href="#lampada"/></svg>
+        <p class="eb giz">Escore bruto: <b>${f(e.pts)}</b> obtido em <b>${e.max}</b> possível</p>
+        <p class="frase">${ta(o)}</p>
+        <p class="pct">${e.pts<0?"No PAS o escore pode ficar negativo: o erro em A e C desconta. ":""}Aproveitamento: ${f(100*o,1)}% do escore máximo.</p></div>
+      ${e.D.n?`<div class="aviso">${e.D.pend?`<b>Falta corrigir ${e.D.pend} ${e.D.pend===1?"item D":"itens D"}.</b> `:""}Os itens D entram no escore pelos critérios que você marcar na rubrica de cada um (de 0 a 3 pontos), como na calculadora do PAS.</div>`:""}
       <table class="tab-res"><thead><tr><th>Tipo</th><th>Acertos</th><th>Erros</th><th>Brancos</th><th>Pontos</th></tr></thead><tbody>
-        ${["A", "C", "B"].filter(t => c[t].slice(0, 3).some(Boolean)).map(t => linha(t, c[t])).join("")}
-        ${c.D.n ? `<tr><td>${NOMES.D}</td><td colspan="3">${c.D.n} ${c.D.n === 1 ? "item" : "itens"} · de 0 a ${3 * c.D.n} pontos</td><td>${fmt(c.D.pts)}</td></tr>` : ""}
-        <tr class="soma"><td colspan="4">Escore bruto</td><td>${fmt(c.pts)} / ${c.max}</td></tr></tbody></table>
-      <div class="mapa">${mapa}</div>
-      <p class="legenda-mapa">Verde: acerto · vermelho: erro · cinza: em branco · amarelo: discursivo. Toque no número para ver o item.</p>`;
-    $("#placar").querySelectorAll("[data-ir]").forEach(a => a.onclick = e => {
-      e.preventDefault();
-      let el = $("#i" + a.dataset.ir, app);
-      if (!el) { filtroRev = "todos"; app.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "todos")); desenhaRevisao(F, S); el = $("#i" + a.dataset.ir, app) }
-      el && el.scrollIntoView({ behavior: "smooth", block: "start" });
-      const d = el && $("details", el); if (d) d.open = true;
-    });
-  }
-
-  rota();
-})();
+        ${["A","C","B"].filter(n=>e[n].slice(0,3).some(Boolean)).map(n=>r(n,e[n])).join("")}
+        ${e.D.n?`<tr><td>${P.D}</td><td colspan="3">${e.D.n} ${e.D.n===1?"item":"itens"} · de 0 a ${3*e.D.n} pontos</td><td>${f(e.D.pts)}</td></tr>`:""}
+        <tr class="soma"><td colspan="4">Escore bruto</td><td>${f(e.pts)} / ${e.max}</td></tr></tbody></table>
+      <div class="mapa">${s}</div>
+      <p class="legenda-mapa">Verde: acerto · vermelho: erro · cinza: em branco · amarelo: discursivo. Toque no número para ver o item.</p>`,i("#placar").querySelectorAll("[data-ir]").forEach(n=>n.onclick=c=>{c.preventDefault();let l=i("#i"+n.dataset.ir,u);l||(y="todos",u.querySelectorAll("[data-f]").forEach(v=>v.setAttribute("aria-pressed",v.dataset.f==="todos")),z(a,t),l=i("#i"+n.dataset.ir,u)),l&&l.scrollIntoView({behavior:"smooth",block:"start"});const p=l&&i("details",l);p&&(p.open=!0)})}L()})();
