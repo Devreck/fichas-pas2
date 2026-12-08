@@ -336,6 +336,20 @@
   "max": 53
  },
  {
+  "id": "PAS2-POR1",
+  "disc": "Língua Portuguesa",
+  "numero": "PAS 2 Língua Portuguesa 1",
+  "titulo": "Leitura, Gramática e Variação",
+  "itens": 45,
+  "tipos": {
+   "A": 31,
+   "B": 2,
+   "C": 8,
+   "D": 4
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-MAT1",
   "disc": "Matemática",
   "numero": "PAS 2 Matemática 1",
