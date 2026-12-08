@@ -280,6 +280,20 @@
   "max": 62
  },
  {
+  "id": "PAS2-ING1",
+  "disc": "Língua Inglesa",
+  "numero": "PAS 2 Língua Inglesa 1",
+  "titulo": "Leitura de Notícias, Vacinas, Fome, Cerrado e Violência contra a Mulher",
+  "itens": 45,
+  "tipos": {
+   "A": 37,
+   "B": 0,
+   "C": 8,
+   "D": 0
+  },
+  "max": 53
+ },
+ {
   "id": "PAS2-MAT1",
   "disc": "Matemática",
   "numero": "PAS 2 Matemática 1",
