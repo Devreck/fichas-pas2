@@ -252,6 +252,20 @@
   "max": 63
  },
  {
+  "id": "PAS2-GEO2",
+  "disc": "Geografia",
+  "numero": "PAS 2 Geografia 2",
+  "titulo": "Globalização, Redes e Ambiente",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-HIS1",
   "disc": "História",
   "numero": "PAS 2 História 1",
