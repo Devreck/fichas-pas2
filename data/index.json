@@ -252,6 +252,20 @@
   "max": 63
  },
  {
+  "id": "PAS2-FIS7",
+  "disc": "Física",
+  "numero": "PAS 2 Física 7",
+  "titulo": "Espelhos Esféricos e Óptica",
+  "itens": 45,
+  "tipos": {
+   "A": 30,
+   "B": 5,
+   "C": 7,
+   "D": 3
+  },
+  "max": 63
+ },
+ {
   "id": "PAS2-GEO1",
   "disc": "Geografia",
   "numero": "PAS 2 Geografia 1",
